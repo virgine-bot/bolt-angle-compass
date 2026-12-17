@@ -1,55 +1,39 @@
-// Pure inspection rules — kept separate from mock data so they can be tested and later
-// reused when the real model API returns angles.
-
-export type BoltStatus = "ok" | "monitor" | "loose";
-
-/** Rotation below this (degrees, absolute) is treated as unchanged — matches the 5° MAE target. */
-export const OK_LIMIT_DEG = 5;
-/** Rotation at or above this (degrees, absolute) means the bolt must be re-tightened. */
-export const LOOSE_LIMIT_DEG = 15;
-/** Detections below this confidence trigger a "retake photo" prompt. */
+// Model condition classes and safety rules. Never infer these classes from rotation angles.
+export type BoltStatus = "tight" | "slack" | "loose";
 export const MIN_CONFIDENCE = 0.6;
 
-export function getBoltStatus(angleDeg: number): BoltStatus {
-  const a = Math.abs(angleDeg);
-  if (a < OK_LIMIT_DEG) return "ok";
-  if (a < LOOSE_LIMIT_DEG) return "monitor";
-  return "loose";
+/** Unknown and legacy angle-only results need a new classification. */
+export function measuredStatus(condition: unknown): BoltStatus | null {
+  return condition === "tight" || condition === "slack" || condition === "loose" ? condition : null;
 }
 
-/** Status for a bolt that may not have been measured (no reference photo) — null means "detected only". */
-export function measuredStatus(angleDeg: number | null): BoltStatus | null {
-  return angleDeg === null ? null : getBoltStatus(angleDeg);
-}
+export const statusRank: Record<BoltStatus, number> = { tight: 0, slack: 1, loose: 2 };
 
 export function needsRetake(confidences: number[]): boolean {
   return confidences.length === 0 || confidences.some((c) => c < MIN_CONFIDENCE);
 }
 
-export const statusMeta: Record<
-  BoltStatus,
-  { label: string; short: string; recommendation: string }
-> = {
-  ok: {
-    label: "Secure",
-    short: "OK",
-    recommendation: "No visible rotation. No action needed until the next service interval.",
+/** Missing detections do not prove that a bolt is missing. */
+export function inspectionStatus(bolts: Array<{ condition?: unknown; confidence: number }>): BoltStatus | "retake" | "unclassified" {
+  if (needsRetake(bolts.map((b) => b.confidence))) return "retake";
+  const statuses = bolts.map((b) => measuredStatus(b.condition));
+  if (statuses.includes("loose")) return "loose";
+  if (statuses.includes("slack")) return "slack";
+  if (statuses.includes(null)) return "unclassified";
+  return "tight";
+}
+
+export const statusMeta: Record<BoltStatus, { label: string; short: string; description: string; recommendation: string }> = {
+  tight: {
+    label: "TIGHT", short: "Tight", description: "Tight / secure",
+    recommendation: "Bolt classified as tight. Continue routine checks and follow the vehicle manufacturer's service guidance.",
   },
-  monitor: {
-    label: "Monitor",
-    short: "Watch",
-    recommendation:
-      "Slight rotation detected. Check torque with a wrench and re-inspect within 7 days.",
+  slack: {
+    label: "SLACK", short: "Slack", description: "Slack / not firmly tightened",
+    recommendation: "Bolt classified as slack. Have it checked and tightened to the manufacturer's specification before riding.",
   },
   loose: {
-    label: "Loose",
-    short: "Fix",
-    recommendation:
-      "Significant rotation. Take the vehicle out of service and re-tighten to spec before next ride.",
+    label: "LOOSE", short: "Missing", description: "Detached / missing",
+    recommendation: "Bolt classified as detached or missing. Do not ride; have the fastener and mounting point checked and repaired before use.",
   },
 };
-
-export function formatAngle(angleDeg: number): string {
-  const sign = angleDeg > 0 ? "+" : angleDeg < 0 ? "−" : "";
-  return `${sign}${Math.abs(angleDeg).toFixed(1)}°`;
-}

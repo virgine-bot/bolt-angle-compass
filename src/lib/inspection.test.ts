@@ -1,29 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { getBoltStatus, needsRetake } from "./inspection";
+import { inspectionStatus, measuredStatus, needsRetake, statusMeta } from "./inspection";
 
-describe("bolt status thresholds", () => {
-  it("treats rotation under 5° as secure", () => {
-    expect(getBoltStatus(4.9)).toBe("ok");
-    expect(getBoltStatus(-4.9)).toBe("ok");
+describe("team condition definitions", () => {
+  it("TIGHT is tight", () => {
+    expect(measuredStatus("tight")).toBe("tight");
+    expect(inspectionStatus([{ condition: "tight", confidence: 0.9 }])).toBe("tight");
+    expect(statusMeta.tight.description).toBe("Tight / secure");
   });
-  it("flags 5° up to under 15° for monitoring", () => {
-    expect(getBoltStatus(5)).toBe("monitor");
-    expect(getBoltStatus(-14.9)).toBe("monitor");
+  it("SLACK is slack, worse than TIGHT", () => {
+    expect(inspectionStatus([{ condition: "tight", confidence: 0.9 }, { condition: "slack", confidence: 0.9 }])).toBe("slack");
+    expect(statusMeta.slack.description).toBe("Slack / not firmly tightened");
   });
-  it("marks 15° or more as loose", () => {
-    expect(getBoltStatus(15)).toBe("loose");
-    expect(getBoltStatus(-27)).toBe("loose");
+  it("LOOSE is detached or missing, the most severe class", () => {
+    expect(inspectionStatus([{ condition: "slack", confidence: 0.9 }, { condition: "loose", confidence: 0.9 }])).toBe("loose");
+    expect(statusMeta.loose.description).toBe("Detached / missing");
+  });
+  it("never converts degrees or old labels into condition classes", () => {
+    for (const value of [0, 5, 15, 90, null, undefined, "ok", "monitor"]) expect(measuredStatus(value)).toBeNull();
+    expect(inspectionStatus([{ confidence: 0.9 }])).toBe("unclassified");
+  });
+  it("does not call a partially classified inspection entirely TIGHT", () => {
+    expect(inspectionStatus([{ condition: "tight", confidence: 0.9 }, { confidence: 0.9 }])).toBe("unclassified");
   });
 });
 
 describe("retake prompt", () => {
-  it("asks for a retake when any bolt confidence is below 0.6", () => {
+  it("asks for a retake below 0.6 confidence", () => {
     expect(needsRetake([0.9, 0.55])).toBe(true);
+    expect(inspectionStatus([{ condition: "loose", confidence: 0.55 }])).toBe("retake");
   });
-  it("asks for a retake when no bolts were detected", () => {
+  it("no detections mean retake, not a missing bolt", () => {
     expect(needsRetake([])).toBe(true);
+    expect(inspectionStatus([])).toBe("retake");
   });
-  it("accepts the photo when all confidences are 0.6 or higher", () => {
+  it("accepts confidence of 0.6 or higher", () => {
     expect(needsRetake([0.6, 0.92])).toBe(false);
   });
 });

@@ -16,6 +16,8 @@ export const Route = createFileRoute("/fleet")({
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(inspectionsQuery()), context.queryClient.ensureQueryData(vehiclesQuery())]).then(() => undefined),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: `Vehicles — ${APP_NAME}` },
       { name: "description", content: "Inspected bolts grouped by motorbike, bicycle and scooter, with the latest status of each spot." },
       { property: "og:title", content: `Vehicles — ${APP_NAME}` },
@@ -44,7 +46,7 @@ function Vehicles() {
       <div className="grid grid-cols-3 gap-2 px-5">
         {vehicleTypes.map((t) => {
           const latest = latestPerArea(inspectionsForType(all, t.id));
-          const flagged = latest.filter((i) => ["loose", "monitor", "retake"].includes(worstStatus(i))).length;
+          const flagged = latest.filter((i) => ["loose", "slack", "retake"].includes(worstStatus(i))).length;
           return (
             <button
               key={t.id}

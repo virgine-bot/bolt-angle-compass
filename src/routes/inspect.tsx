@@ -33,6 +33,8 @@ export const Route = createFileRoute("/inspect")({
   }),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: `New inspection — ${APP_NAME}` },
       { name: "description", content: "Pick motorbike, bicycle or scooter, photograph any bolt and check whether it has loosened." },
       { property: "og:title", content: `New inspection — ${APP_NAME}` },
@@ -268,14 +270,14 @@ function InspectFlow() {
           )}
 
           <p className="mt-6 text-sm font-semibold">Reference photo <span className="font-normal text-muted-foreground">(optional)</span></p>
-          <p className="mt-0.5 text-xs text-muted-foreground">With a "before" photo the app can measure how far each bolt has turned.</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Optional context for repeat checks. TIGHT, SLACK and LOOSE classification does not require a reference photo.</p>
           <div className="mt-3 flex flex-col gap-2">
             <ChoiceCard
               selected={reference.kind === "none"}
               onClick={() => setReference({ kind: "none" })}
               icon={<ScanSearch className="size-5" />}
-              title="No reference — detect bolts only"
-              note="Quick check, no rotation angle"
+              title="No reference — classify directly"
+              note="Quick check: TIGHT, SLACK or LOOSE"
             />
             <NewReferenceCard
               selected={reference.kind === "new"}
@@ -362,7 +364,7 @@ function InspectFlow() {
             <h1 className="mt-1 font-display text-[26px] font-extrabold tracking-tight">{result.area ?? DEFAULT_AREA}</h1>
             <p className="mt-2 rounded-xl border border-dashed bg-secondary px-3 py-2 text-xs leading-relaxed text-muted-foreground">
               <span className="font-semibold text-foreground">Demo result.</span> The detection model isn't connected yet, so the
-              bolts and angles below are sample values — your photo was saved but not analyzed.
+              bolt conditions below are sample values — your photo was saved but not analyzed.
             </p>
           </section>
           <div className="mx-5 mb-4 flex items-center justify-between gap-3 rounded-xl border bg-card px-3 py-2.5 text-sm">
@@ -666,8 +668,8 @@ function CaptureScreen({
 
 function ProcessingScreen({ image, measuring, onDone }: { image: string; measuring: boolean; onDone: () => void }) {
   const stages = measuring
-    ? ["Detecting bolts (YOLOv8)", "Aligning perspective to reference", "Estimating rotation angles"]
-    : ["Detecting bolts (YOLOv8)", "Checking detection confidence", "Preparing results"];
+    ? ["Detecting bolts (YOLOv8)", "Aligning perspective to reference", "Classifying TIGHT / SLACK / LOOSE"]
+    : ["Detecting bolts (YOLOv8)", "Checking detection confidence", "Classifying TIGHT / SLACK / LOOSE"];
   const [stage, setStage] = useState(0);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
@@ -684,7 +686,7 @@ function ProcessingScreen({ image, measuring, onDone }: { image: string; measuri
   return (
     <div className="flex flex-1 flex-col px-5 pt-10">
       <p className="text-center font-mono text-[11px] uppercase tracking-widest text-scan-muted">Demo · simulated analysis</p>
-      <h1 className="mt-1 text-center font-display text-2xl font-extrabold">{measuring ? "Measuring rotation…" : "Finding bolts…"}</h1>
+      <h1 className="mt-1 text-center font-display text-2xl font-extrabold">Classifying bolt conditions…</h1>
       <div className="relative mt-6 aspect-square overflow-hidden rounded-3xl scanline">
         <img src={image} alt="Captured inspection" className="size-full object-cover" />
         <div className="absolute inset-0 grid-hatch opacity-20" />

@@ -17,6 +17,8 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(inspectionsQuery()).then(() => undefined),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: `${APP_NAME} — Bolt inspection dashboard` },
       { name: "description", content: "See which bolts on motorbikes, bicycles and scooters have loosened and start a new photo inspection." },
       { property: "og:title", content: `${APP_NAME} — Bolt inspection dashboard` },
@@ -33,9 +35,9 @@ function Home() {
   const inspections = latestPerArea(all);
   const hour = new Date().getHours();
   const allBolts = inspections.flatMap((i) => i.bolts);
-  const flagged = allBolts.map((b) => measuredStatus(b.angle)).filter((s) => s !== null && s !== "ok").length;
+  const flagged = allBolts.map((b) => measuredStatus(b.condition)).filter((s) => s !== null && s !== "tight").length;
   const avgMs = inspections.reduce((s, i) => s + i.processingMs, 0) / Math.max(1, inspections.length);
-  const attention = inspections.filter((i) => { const w = worstStatus(i); return w !== "ok" && w !== "detected"; });
+  const attention = inspections.filter((i) => { const w = worstStatus(i); return w !== "tight" && w !== "unclassified"; });
 
   return (
     <AppShell>
@@ -136,7 +138,7 @@ function Home() {
             <InspectionRow key={i.id} inspection={i} />
           ))}
           {attention.length === 0 && (
-            <p className="rounded-2xl border border-dashed p-5 text-center text-sm text-muted-foreground">No loose or flagged bolts right now.</p>
+            <p className="rounded-2xl border border-dashed p-5 text-center text-sm text-muted-foreground">No SLACK or LOOSE bolts or retakes flagged right now.</p>
           )}
         </div>
       </section>

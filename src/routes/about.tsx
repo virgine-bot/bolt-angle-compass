@@ -6,6 +6,8 @@ import { APP_NAME, APP_TAGLINE } from "@/lib/app-config";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: `About the project — ${APP_NAME}` },
       { name: "description", content: "Goal, success criteria and team behind the computer-vision bolt loosening detection prototype." },
       { property: "og:title", content: `About the project — ${APP_NAME}` },
@@ -16,10 +18,10 @@ export const Route = createFileRoute("/about")({
 });
 
 const criteria = [
-  { metric: "≤ 5°", label: "Mean absolute angular error per image pair" },
-  { metric: "≤ 2°", label: "Standard deviation across repeated tests" },
-  { metric: "≤ 5 s", label: "Average processing time on a standard phone" },
-  { metric: "Clear", label: "Shows fastener, rotation and service recommendation" },
+  { metric: "TIGHT", label: "Tight / secure bolt" },
+  { metric: "SLACK", label: "Slack / not firmly tightened bolt" },
+  { metric: "LOOSE", label: "Detached / missing bolt" },
+  { metric: "Action", label: "A service recommendation for each classified bolt" },
 ];
 
 const team = [
@@ -43,13 +45,14 @@ function About() {
         <LogoMark className="size-10" />
         <p className="mt-4 font-display text-xl font-extrabold leading-snug">{APP_TAGLINE}</p>
         <p className="mt-2 text-sm leading-relaxed text-scan-muted">
-          A fine-tuned YOLO detector finds each bolt, then compares the inspection photo with a reference photo to estimate
-          how far it has rotated — no markings on the bolt required.
+          Photograph bolts on a motorbike, bicycle or scooter to classify their condition as TIGHT, SLACK or LOOSE.
+          Reference photos are optional context for repeat checks; rotation degrees no longer determine the result.
+          This prototype currently shows simulated classifications, not real photo analysis.
         </p>
       </section>
 
       <section className="px-5 pt-7">
-        <h2 className="mb-3 font-display text-lg font-bold">Success criteria</h2>
+        <h2 className="mb-3 font-display text-lg font-bold">Bolt conditions</h2>
         <div className="grid grid-cols-2 gap-2.5">
           {criteria.map((c) => (
             <div key={c.label} className="rounded-2xl border bg-card p-4 shadow-card">

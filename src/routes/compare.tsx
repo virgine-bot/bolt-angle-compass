@@ -7,7 +7,7 @@ import { BoltPhoto } from "@/components/bolt/bolt-photo";
 import { StatusBadge } from "@/components/bolt/status-badge";
 import { APP_NAME } from "@/lib/app-config";
 import { compareInspections, findInspection, sameAreaInspections } from "@/lib/history";
-import { formatAngle, measuredStatus } from "@/lib/inspection";
+import { measuredStatus } from "@/lib/inspection";
 import { inspectionsQuery } from "@/lib/inspections-api";
 import { DEFAULT_AREA, samplePhotos, vehicleTypeLabel, type Inspection } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
@@ -20,16 +20,16 @@ export const Route = createFileRoute("/compare")({
   loader: ({ context }) => context.queryClient.ensureQueryData(inspectionsQuery()).then(() => undefined),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: `Compare inspections — ${APP_NAME}` },
-      { name: "description", content: "Compare two inspections of the same bolts side by side to see how far each bolt has rotated." },
+      { name: "description", content: "Compare TIGHT, SLACK and LOOSE conditions across two inspections of the same spot." },
       { property: "og:title", content: `Compare inspections — ${APP_NAME}` },
-      { property: "og:description", content: "Compare two inspections of the same bolts side by side to see how far each bolt has rotated." },
+      { property: "og:description", content: "Compare TIGHT, SLACK and LOOSE conditions across two inspections of the same spot." },
     ],
   }),
   component: ComparePage,
 });
-
-const angleText = (a: number | null | undefined) => (a == null ? "—" : formatAngle(a));
 
 function ComparePage() {
   const { a, b } = Route.useSearch();
@@ -55,7 +55,7 @@ function ComparePage() {
       <BoltPhoto
         src={ins.photoUrl ?? ins.referencePhotoUrl ?? samplePhotos[0]!}
         alt={`${label} inspection`}
-        markers={ins.bolts.map((r) => ({ bolt: r, status: measuredStatus(r.angle) ?? undefined }))}
+        markers={ins.bolts.map((r) => ({ bolt: r, status: measuredStatus(r.condition) ?? undefined }))}
       />
       <figcaption className="px-3 py-2 text-scan-foreground">
         <p className="text-[10px] uppercase tracking-wider text-scan-muted">{label}</p>
@@ -88,10 +88,10 @@ function ComparePage() {
       <div className={cn("mx-5 mt-4 rounded-2xl p-4", worsened ? "bg-monitor-soft" : "bg-ok-soft")}>
         <p className="flex items-center gap-2 font-display text-lg font-extrabold">
           <TrendingUp className="size-5" />
-          {worsened ? `${worsened} bolt${worsened > 1 ? "s" : ""} got worse` : "No bolt got worse"}
+          {worsened ? `${worsened} bolt${worsened > 1 ? "s" : ""} got worse` : changes.some((c) => !c.beforeStatus || !c.afterStatus) ? "Some conditions cannot be compared" : "No bolt got worse"}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Rotation between {format(new Date(earlier.capturedAt), "d MMM")} and {format(new Date(later.capturedAt), "d MMM")}.
+          Condition changes between {format(new Date(earlier.capturedAt), "d MMM")} and {format(new Date(later.capturedAt), "d MMM")}.
         </p>
       </div>
 
@@ -106,16 +106,16 @@ function ComparePage() {
                   {bolt?.label ?? c.boltId}
                   {bolt?.spec ? ` · ${bolt.spec}` : ""}
                 </p>
-                <p className="font-readout text-lg font-semibold">{angleText(c.delta)}</p>
+                <p className="text-xs font-semibold">{!c.beforeStatus || !c.afterStatus ? "Not comparable" : c.worsened ? "Worsened" : c.beforeStatus === c.afterStatus ? "Unchanged" : "Improved"}</p>
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
                 <div className="flex items-center justify-between rounded-lg bg-secondary px-2 py-1.5">
-                  <span className="font-readout">{angleText(c.before?.angle)}</span>
-                  {c.beforeStatus && <StatusBadge status={c.beforeStatus} />}
+                  <span className="text-xs">Earlier</span>
+                  {c.beforeStatus ? <StatusBadge status={c.beforeStatus} /> : <span className="text-xs">Not classified</span>}
                 </div>
                 <div className="flex items-center justify-between rounded-lg bg-secondary px-2 py-1.5">
-                  <span className="font-readout">{angleText(c.after?.angle)}</span>
-                  {c.afterStatus && <StatusBadge status={c.afterStatus} />}
+                  <span className="text-xs">Later</span>
+                  {c.afterStatus ? <StatusBadge status={c.afterStatus} /> : <span className="text-xs">Not classified</span>}
                 </div>
               </div>
             </div>

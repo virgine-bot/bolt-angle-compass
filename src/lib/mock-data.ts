@@ -4,6 +4,8 @@ import boltFork from "@/assets/bolt-fork.jpg";
 import boltStem from "@/assets/bolt-stem.jpg";
 import boltAxle from "@/assets/bolt-axle.jpg";
 
+import type { BoltStatus } from "./inspection";
+
 export type VehicleType = "motorbike" | "bicycle" | "scooter";
 
 export const vehicleTypes: Array<{ id: VehicleType; label: string; plural: string }> = [
@@ -31,8 +33,10 @@ export interface BoltRef {
 
 export interface BoltResult extends BoltRef {
   boltId: string;
-  /** Rotation versus the reference photo in degrees; null when there was no reference (detect only). */
-  angle: number | null;
+  /** Model class; absent on legacy degree-based inspections. */
+  condition?: BoltStatus | null;
+  /** Legacy measurement retained only for compatibility, never used for classification. */
+  angle?: number | null;
   confidence: number;
 }
 
@@ -84,12 +88,11 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
 /**
- * Simulated model output. Finds 1–3 bolts anywhere in the photo; measures rotation only when a
- * reference photo exists. Re-inspections reuse the previous bolt positions and drift a little.
+ * Simulated model classes, not real photo analysis. Reference photos are optional context.
+ * Re-inspections reuse the previous bolt positions.
  * ~10% of runs return a low-confidence detection so the retake prompt can be demoed.
  */
 export function simulateInspection({
-  hasReference,
   previous,
 }: {
   hasReference: boolean;
@@ -106,12 +109,12 @@ export function simulateInspection({
       size: Math.round(rand(12, 20)),
     }));
   const bolts = base.map((b, i) => {
-    const prevAngle = previous?.[i]?.angle ?? 0;
-    const drift = Math.random() < 0.25 ? rand(4, 20) : rand(-3, 3);
+    const classes: BoltStatus[] = ["tight", "slack", "loose"];
+    const condition = classes[Math.floor(Math.random() * classes.length)]!;
     return {
       ...b,
       boltId: b.id,
-      angle: hasReference ? round1(prevAngle + drift * (Math.random() < 0.5 ? -1 : 1)) : null,
+      condition,
       confidence: lowConfidence && i === 0 ? round1(rand(0.35, 0.55) * 100) / 100 : Math.round(rand(0.78, 0.96) * 100) / 100,
     };
   });

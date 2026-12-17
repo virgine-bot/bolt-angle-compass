@@ -2,9 +2,8 @@ import { useState, type ReactNode } from "react";
 import { Clock, ImageOff, RotateCcw, ScanSearch, Timer, TriangleAlert, Wrench } from "lucide-react";
 import { format } from "date-fns";
 import { DEFAULT_AREA, samplePhotos, vehicleTypeLabel, type Inspection } from "@/lib/mock-data";
-import { formatAngle, measuredStatus, needsRetake, statusMeta, MIN_CONFIDENCE } from "@/lib/inspection";
+import { measuredStatus, needsRetake, statusMeta, MIN_CONFIDENCE } from "@/lib/inspection";
 import { cn } from "@/lib/utils";
-import { AngleGauge } from "./angle-gauge";
 import { BoltPhoto } from "./bolt-photo";
 import { StatusBadge } from "./status-badge";
 
@@ -25,9 +24,9 @@ export function ResultView({
   const [active, setActive] = useState<string | null>(null);
 
   const retake = needsRetake(inspection.bolts.map((b) => b.confidence));
-  const rows = inspection.bolts.map((b) => ({ ...b, status: measuredStatus(b.angle) }));
+  const rows = inspection.bolts.map((b) => ({ ...b, status: measuredStatus(b.condition) }));
   const measured = rows.some((r) => r.status);
-  const flagged = rows.filter((r) => r.status && r.status !== "ok").length;
+  const flagged = rows.filter((r) => r.status && r.status !== "tight").length;
   const loose = rows.filter((r) => r.status === "loose").length;
   const area = inspection.area ?? DEFAULT_AREA;
 
@@ -114,16 +113,16 @@ export function ResultView({
           <p className="eyebrow !text-current opacity-70">Summary</p>
           <p className="mt-1 font-display text-xl font-extrabold leading-snug">
             {!measured
-              ? `${rows.length} bolt${rows.length !== 1 ? "s" : ""} detected`
+              ? "Condition not classified"
               : loose
-                ? `${loose} bolt${loose > 1 ? "s" : ""} loose — take out of service`
+                ? `${loose} bolt${loose > 1 ? "s" : ""} detached / missing`
                 : flagged
-                  ? `${flagged} bolt${flagged > 1 ? "s" : ""} to monitor`
-                  : "All bolts secure"}
+                  ? `${flagged} bolt${flagged > 1 ? "s" : ""} SLACK`
+                  : rows.some((r) => !r.status) ? "Some bolts not classified" : "All bolts TIGHT"}
           </p>
           <p className="mt-1 text-sm opacity-80">
             {!measured
-              ? "No reference photo, so rotation wasn't measured. Re-check this spot later to compare."
+              ? "This saved inspection has no condition classification. Run a new inspection; old angles are not converted into conditions."
               : `${vehicleTypeLabel(inspection.vehicleType)} · ${area} · ${format(new Date(inspection.capturedAt), "d MMM yyyy, HH:mm")}`}
           </p>
         </div>
@@ -139,13 +138,9 @@ export function ResultView({
             className={cn("rounded-2xl border bg-card p-4 shadow-card transition-shadow", active === r.boltId && "ring-2 ring-primary")}
           >
             <div className="flex items-center gap-4">
-              {r.status && r.angle !== null && !retake ? (
-                <AngleGauge angle={r.angle} status={r.status} />
-              ) : (
-                <span className="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
-                  <ScanSearch className="size-7" />
-                </span>
-              )}
+              <span className="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+                <ScanSearch className="size-7" />
+              </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-mono text-xs text-muted-foreground">
@@ -157,10 +152,10 @@ export function ResultView({
                   ) : r.status ? (
                     <StatusBadge status={r.status} />
                   ) : (
-                    <StatusBadge status="retake" label="Detected" />
+                    <StatusBadge status="retake" label="Not classified" />
                   )}
                 </div>
-                <p className="mt-1 font-readout text-3xl font-semibold">{retake || r.angle === null ? "—" : formatAngle(r.angle)}</p>
+                <p className="mt-1 text-lg font-semibold">{retake ? "—" : r.status ? statusMeta[r.status].description : "Not classified"}</p>
                 <div className="mt-1.5 flex items-center gap-2">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                     <div
@@ -175,7 +170,7 @@ export function ResultView({
             {!retake && (
               <p className="mt-3 border-t pt-3 text-sm leading-relaxed text-muted-foreground">
                 <span className="font-semibold text-foreground">{r.status ? "Recommendation: " : "Note: "}</span>
-                {r.status ? statusMeta[r.status].recommendation : "Bolt found. Add a reference photo next time to measure rotation."}
+                {r.status ? statusMeta[r.status].recommendation : "No condition class was saved. Run a new inspection to classify this bolt."}
               </p>
             )}
           </article>

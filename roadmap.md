@@ -3,3 +3,5 @@
 - [x] Only three vehicle types: motorbike, bicycle, scooter (no "Other")
 - [x] Vehicles tab grouped by type; result/compare/history work without preset references
 - [x] Saved vehicles: add vehicle, reference photos per vehicle, inspect against them
+
+- [x] Replace degree-based results with TIGHT / SLACK / LOOSE, including history, comparison and recommendations; verify tests and preview

@@ -8,8 +8,8 @@ const badge = cva(
   {
     variants: {
       status: {
-        ok: "bg-ok-soft text-ok",
-        monitor: "bg-monitor-soft text-foreground",
+        tight: "bg-ok-soft text-ok",
+        slack: "bg-monitor-soft text-foreground",
         loose: "bg-loose-soft text-loose",
         retake: "bg-muted text-muted-foreground",
       },
@@ -19,7 +19,7 @@ const badge = cva(
 
 const dot = cva("size-1.5 rounded-full", {
   variants: {
-    status: { ok: "bg-ok", monitor: "bg-monitor", loose: "bg-loose", retake: "bg-muted-foreground" },
+    status: { tight: "bg-ok", slack: "bg-monitor", loose: "bg-loose", retake: "bg-muted-foreground" },
   },
 });
 
@@ -42,19 +42,19 @@ export function StatusBadge({
 }
 
 export const statusStroke: Record<BoltStatus, string> = {
-  ok: "stroke-ok",
-  monitor: "stroke-monitor",
+  tight: "stroke-ok",
+  slack: "stroke-monitor",
   loose: "stroke-loose",
 };
 
 export const statusBorder: Record<BoltStatus, string> = {
-  ok: "border-ok",
-  monitor: "border-monitor",
+  tight: "border-ok",
+  slack: "border-monitor",
   loose: "border-loose",
 };
 
 export const statusBg: Record<BoltStatus, string> = {
-  ok: "bg-ok",
-  monitor: "bg-monitor",
+  tight: "bg-ok",
+  slack: "bg-monitor",
   loose: "bg-loose",
 };

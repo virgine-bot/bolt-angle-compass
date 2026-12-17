@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { isVehicleType, legacyReferences, type BoltResult, type Inspection } from "@/lib/mock-data";
 
+import { measuredStatus } from "./inspection";
+
 const BUCKET = "inspection-photos";
 const SIGNED_URL_SECONDS = 60 * 60;
 type Row = Database["public"]["Tables"]["inspections"]["Row"];
@@ -36,6 +38,7 @@ async function toInspections(rows: Row[]): Promise<Inspection[]> {
         y: b.y ?? pos?.y ?? 50,
         size: b.size ?? pos?.size ?? 14,
         spec: b.spec ?? pos?.spec,
+        condition: measuredStatus(b.condition),
         angle: b.angle ?? null,
         confidence: b.confidence,
       };

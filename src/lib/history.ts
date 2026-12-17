@@ -1,6 +1,6 @@
 // Pure helpers over a list of inspections (newest first). Kept free of data access so they
 // can be tested and reused whatever the inspections come from.
-import { measuredStatus, type BoltStatus } from "@/lib/inspection";
+import { measuredStatus, statusRank, type BoltStatus } from "@/lib/inspection";
 import type { BoltResult, Inspection, VehicleType } from "@/lib/mock-data";
 
 const byNewest = (a: Inspection, b: Inspection) =>
@@ -41,17 +41,13 @@ export function latestPerArea(list: Inspection[]): Inspection[] {
   });
 }
 
-const rank: Record<BoltStatus, number> = { ok: 0, monitor: 1, loose: 2 };
-
 export interface BoltChange {
   boltId: string;
   before: BoltResult | undefined;
   after: BoltResult | undefined;
-  /** Rotation between the two inspections in degrees (after − before); null if a side is missing or unmeasured. */
-  delta: number | null;
   beforeStatus: BoltStatus | undefined;
   afterStatus: BoltStatus | undefined;
-  /** True when the bolt moved to a worse status (e.g. Secure → Monitor). */
+  /** True when the bolt moved to a worse status (e.g. TIGHT → SLACK). */
   worsened: boolean;
 }
 
@@ -60,17 +56,15 @@ export function compareInspections(earlier: Inspection, later: Inspection): Bolt
   return ids.map((boltId) => {
     const before = earlier.bolts.find((b) => b.boltId === boltId);
     const after = later.bolts.find((b) => b.boltId === boltId);
-    const beforeStatus = (before && measuredStatus(before.angle)) ?? undefined;
-    const afterStatus = (after && measuredStatus(after.angle)) ?? undefined;
+    const beforeStatus = (before && measuredStatus(before.condition)) ?? undefined;
+    const afterStatus = (after && measuredStatus(after.condition)) ?? undefined;
     return {
       boltId,
       before,
       after,
-      delta:
-        before?.angle != null && after?.angle != null ? Math.round((after.angle - before.angle) * 10) / 10 : null,
       beforeStatus,
       afterStatus,
-      worsened: !!beforeStatus && !!afterStatus && rank[afterStatus] > rank[beforeStatus],
+      worsened: !!beforeStatus && !!afterStatus && statusRank[afterStatus] > statusRank[beforeStatus],
     };
   });
 }

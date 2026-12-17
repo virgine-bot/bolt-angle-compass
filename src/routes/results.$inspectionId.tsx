@@ -17,9 +17,11 @@ export const Route = createFileRoute("/results/$inspectionId")({
   },
   head: ({ loaderData }) => {
     const title = loaderData ? `Inspection ${loaderData.id.toUpperCase()} — ${APP_NAME}` : `Inspection — ${APP_NAME}`;
-    const description = "Original photo, measured bolt rotation and service recommendation for each fastener.";
+    const description = "Original photo, TIGHT, SLACK or LOOSE classification and service recommendation for each fastener.";
     return {
       meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
         { title },
         { name: "description", content: description },
         { property: "og:title", content: title },
@@ -54,6 +56,9 @@ function ResultPage() {
           <h1 className="font-display text-xl font-extrabold">{inspection.area ?? DEFAULT_AREA}</h1>
         </div>
       </header>
+      <p className="mx-5 mb-4 rounded-xl border border-dashed bg-secondary px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+        Demo result. The detection model is not connected yet. Saved bolt conditions are simulated, not an assessment of this photo.
+      </p>
       <ResultView inspection={inspection} inspectionImage={inspection.photoUrl ?? undefined} />
       {prev && (
         <div className="px-5 pt-6">

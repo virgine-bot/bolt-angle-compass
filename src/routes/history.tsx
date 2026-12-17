@@ -11,10 +11,12 @@ export const Route = createFileRoute("/history")({
   loader: ({ context }) => context.queryClient.ensureQueryData(inspectionsQuery()).then(() => undefined),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: `Inspection history — ${APP_NAME}` },
-      { name: "description", content: "Every bolt inspection with measured rotation angles and service recommendations." },
+      { name: "description", content: "Saved bolt inspections with TIGHT, SLACK and LOOSE classifications and service recommendations." },
       { property: "og:title", content: `Inspection history — ${APP_NAME}` },
-      { property: "og:description", content: "Every bolt inspection with measured rotation angles and service recommendations." },
+      { property: "og:description", content: "Saved bolt inspections with TIGHT, SLACK and LOOSE classifications and service recommendations." },
     ],
   }),
   component: HistoryPage,
