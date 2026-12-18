@@ -13,6 +13,16 @@ type Row = Database["public"]["Tables"]["inspections"]["Row"];
 
 export const inspectionsKey = ["inspections"] as const;
 
+/** Remove only the history record. Photos may be references for other inspections. */
+export async function deleteInspection(id: string): Promise<void> {
+  if (!id.trim()) throw new Error("Choose an inspection to delete.");
+  const { data, error } = await supabase.from("inspections").delete().eq("id", id).select("id");
+  if (error) throw error;
+  if (!data?.some((row) => row.id === id)) {
+    throw new Error("This inspection is already deleted or you don't have permission to delete it.");
+  }
+}
+
 type StoredBolt = Partial<BoltResult> & { boltId: string; angle: number | null; confidence: number };
 
 async function toInspections(rows: Row[]): Promise<Inspection[]> {
@@ -130,7 +140,7 @@ export async function saveInspection({
     inspector_name: inspection.inspector,
     inspector_id: null,
     vehicle_id: inspection.vehicleId ?? null,
-    bolts: inspection.bolts as unknown as Json,
+    bolts: inspection.bolts as unknown as Json[],
     photo_path: photoPath,
     reference_photo_path: referencePath,
   });

@@ -1,13 +1,19 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, GitCompareArrows } from "lucide-react";
+import { createFileRoute, Link, notFound, useHydrated } from "@tanstack/react-router";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { ArrowLeft, GitCompareArrows, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { format } from "date-fns";
 import { AppShell } from "@/components/bolt/app-shell";
 import { ResultView } from "@/components/bolt/result-view";
 import { APP_NAME } from "@/lib/app-config";
 import { findInspection, previousOf } from "@/lib/history";
-import { inspectionsQuery } from "@/lib/inspections-api";
+import { deleteInspection, inspectionsKey, inspectionsQuery } from "@/lib/inspections-api";
 import { DEFAULT_AREA, vehicleTypeLabel } from "@/lib/mock-data";
+import {
+  AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader,
+  AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/results/$inspectionId")({
   loader: async ({ context, params }) => {
@@ -41,7 +47,19 @@ export const Route = createFileRoute("/results/$inspectionId")({
 });
 
 function ResultPage() {
+  const hydrated = useHydrated();
   const { inspectionId } = Route.useParams();
+  const navigate = Route.useNavigate();
+  const queryClient = useQueryClient();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const deletion = useMutation({
+    mutationFn: () => deleteInspection(inspectionId),
+    onSuccess: async () => {
+      // Mark all inspection-backed screens stale without refetching this disappearing result.
+      await queryClient.invalidateQueries({ queryKey: inspectionsKey, refetchType: "none" });
+      await navigate({ to: "/history" });
+    },
+  });
   const { data: list } = useSuspenseQuery(inspectionsQuery());
   const inspection = findInspection(list, inspectionId)!;
   const prev = previousOf(list, inspection);
@@ -71,6 +89,39 @@ function ResultPage() {
           </Link>
         </div>
       )}
+      <div className="px-5 pt-6">
+        <AlertDialog open={confirmOpen} onOpenChange={(open) => {
+          if (deletion.isPending) return;
+          setConfirmOpen(open);
+          if (open) deletion.reset();
+        }}>
+          <AlertDialogTrigger asChild>
+            <Button variant="outline" disabled={!hydrated} className="h-12 w-full rounded-2xl text-destructive">
+              <Trash2 /> Delete inspection
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this inspection?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This permanently removes this result from history and comparisons for everyone. It cannot be undone.
+                Saved vehicles and photos are kept, so references used by other inspections stay available.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            {deletion.isError && (
+              <p role="alert" className="text-sm text-destructive">
+                Couldn't delete this inspection. It may already be deleted or you may not have permission. Please try again.
+              </p>
+            )}
+            <AlertDialogFooter className="gap-2">
+              <AlertDialogCancel disabled={deletion.isPending}>Cancel</AlertDialogCancel>
+              <Button variant="destructive" disabled={deletion.isPending} onClick={() => deletion.mutate()}>
+                {deletion.isPending ? "Deleting…" : "Delete permanently"}
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
     </AppShell>
   );
 }

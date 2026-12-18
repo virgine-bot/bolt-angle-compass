@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Delete inspection from results with confirmation; preserve photos and vehicles; verify cancel, errors and deletion.
 - [x] General inspection flow: pick vehicle type → optional reference photo → camera; optional "which part" note
 - [x] Only three vehicle types: motorbike, bicycle, scooter (no "Other")
 - [x] Vehicles tab grouped by type; result/compare/history work without preset references

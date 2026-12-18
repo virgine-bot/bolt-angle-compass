@@ -1,0 +1,2 @@
+GRANT DELETE ON public.inspections TO anon, authenticated;
+CREATE POLICY "Delete shared inspections or own inspections" ON public.inspections FOR DELETE TO anon, authenticated USING (inspector_id IS NULL OR inspector_id = (SELECT auth.uid()));

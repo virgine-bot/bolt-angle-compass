@@ -17,7 +17,7 @@ export type Database = {
       inspections: {
         Row: {
           area_label: string | null
-          bolts: Json
+          bolts: NonNullable<Json>
           captured_at: string
           created_at: string
           id: string
@@ -30,9 +30,10 @@ export type Database = {
           vehicle_id: string | null
           vehicle_type: string
         }
+        ComputedFields: never
         Insert: {
           area_label?: string | null
-          bolts?: Json
+          bolts?: NonNullable<Json>
           captured_at?: string
           created_at?: string
           id?: string
@@ -47,7 +48,7 @@ export type Database = {
         }
         Update: {
           area_label?: string | null
-          bolts?: Json
+          bolts?: NonNullable<Json>
           captured_at?: string
           created_at?: string
           id?: string
@@ -70,6 +71,7 @@ export type Database = {
           photo_path: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -103,6 +105,7 @@ export type Database = {
           plate: string | null
           vehicle_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string

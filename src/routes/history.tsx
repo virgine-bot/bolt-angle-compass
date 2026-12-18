@@ -33,6 +33,11 @@ function HistoryPage() {
     <AppShell>
       <ScreenHeader eyebrow={`${inspections.length} inspections`} title="History" />
       <div className="flex flex-col gap-6 px-5">
+        {inspections.length === 0 && (
+          <p className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">
+            No saved inspections yet. Use Scan to start a new check.
+          </p>
+        )}
         {Object.entries(groups).map(([day, items]) => (
           <section key={day}>
             <p className="eyebrow mb-2">{day}</p>
