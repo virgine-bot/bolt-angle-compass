@@ -63,6 +63,22 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          display_name: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          display_name?: string
+          id: string
+        }
+        Update: {
+          display_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
       vehicle_references: {
         Row: {
           created_at: string
@@ -102,6 +118,7 @@ export type Database = {
           id: string
           name: string
           note: string | null
+          owner_id: string | null
           plate: string | null
           vehicle_type: string
         }
@@ -111,6 +128,7 @@ export type Database = {
           id?: string
           name: string
           note?: string | null
+          owner_id?: string | null
           plate?: string | null
           vehicle_type: string
         }
@@ -119,6 +137,7 @@ export type Database = {
           id?: string
           name?: string
           note?: string | null
+          owner_id?: string | null
           plate?: string | null
           vehicle_type?: string
         }
