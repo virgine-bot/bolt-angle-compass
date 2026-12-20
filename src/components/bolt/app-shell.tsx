@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
-  { to: "/", label: "Home", icon: House },
+  { to: "/dashboard", label: "Home", icon: House },
   { to: "/fleet", label: "Vehicles", icon: Bike },
   { to: "/history", label: "History", icon: History },
 ] as const;
@@ -34,7 +34,7 @@ export function AppShell({
           <nav className="fixed bottom-0 left-1/2 z-20 w-full max-w-[430px] -translate-x-1/2 px-4 pb-4 sm:bottom-6">
             <div className="flex items-center justify-between rounded-2xl border bg-card/95 px-2 py-2 shadow-card backdrop-blur">
               {tabs.slice(0, 2).map((t) => (
-                <NavTab key={t.to} {...t} active={t.to === "/" ? pathname === "/" : pathname.startsWith(t.to)} />
+                <NavTab key={t.to} {...t} active={t.to === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(t.to)} />
               ))}
               <Link
                 to="/inspect"
@@ -71,7 +71,7 @@ function NavTab({
   icon: Icon,
   active,
 }: {
-  to: "/" | "/fleet" | "/history" | "/about";
+  to: "/dashboard" | "/fleet" | "/history" | "/about";
   label: string;
   icon: (p: { className?: string }) => ReactNode;
   active: boolean;

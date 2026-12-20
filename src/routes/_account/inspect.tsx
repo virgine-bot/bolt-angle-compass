@@ -26,7 +26,7 @@ import { DEFAULT_INSPECTOR, useInspectorName } from "@/lib/user";
 import { cn } from "@/lib/utils";
 import { vehiclesQuery, type VehicleReference } from "@/lib/vehicles-api";
 
-export const Route = createFileRoute("/inspect")({
+export const Route = createFileRoute("/_account/inspect")({
   validateSearch: (s: Record<string, unknown>): { vehicle?: string | undefined; vehicleId?: string | undefined } => ({
     vehicle: typeof s["vehicle"] === "string" ? s["vehicle"] : undefined,
     vehicleId: typeof s["vehicleId"] === "string" ? s["vehicleId"] : undefined,
@@ -110,7 +110,7 @@ function InspectFlow() {
           : null;
 
   const back = () => {
-    if (step === "type") navigate({ to: "/" });
+    if (step === "type") navigate({ to: "/dashboard" });
     else if (step === "setup") setStep("type");
     else if (step === "result") setStep("capture");
     else setStep("setup");
@@ -175,7 +175,7 @@ function InspectFlow() {
             <ArrowLeft className="size-5" />
           </button>
           <Stepper step={step} />
-          <Link to="/" className="flex size-10 items-center justify-center rounded-full text-muted-foreground" aria-label="Close">
+          <Link to="/dashboard" className="flex size-10 items-center justify-center rounded-full text-muted-foreground" aria-label="Close">
             <X className="size-5" />
           </Link>
         </div>
@@ -397,7 +397,7 @@ function InspectFlow() {
             }}
           />
           <div className="flex gap-3 px-5 pt-6 pb-8">
-            <Link to="/" className="flex-1 rounded-2xl border bg-card py-4 text-center font-semibold">
+            <Link to="/dashboard" className="flex-1 rounded-2xl border bg-card py-4 text-center font-semibold">
               Done
             </Link>
             <button

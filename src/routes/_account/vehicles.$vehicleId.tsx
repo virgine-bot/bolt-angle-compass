@@ -11,7 +11,7 @@ import { areaSuggestions, vehicleTypeLabel } from "@/lib/mock-data";
 import { addVehicleReference, vehiclesKey, vehiclesQuery } from "@/lib/vehicles-api";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/vehicles/$vehicleId")({
+export const Route = createFileRoute("/_account/vehicles/$vehicleId")({
   loader: async ({ context, params }) => {
     const [vehicles] = await Promise.all([
       context.queryClient.ensureQueryData(vehiclesQuery()),

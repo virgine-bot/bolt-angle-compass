@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { isVehicleType, legacyReferences, type BoltResult, type Inspection } from "@/lib/mock-data";
 
+import { requireAccount } from "./account";
+
 import { measuredStatus } from "./inspection";
 
 const BUCKET = "inspection-photos";
@@ -120,12 +122,13 @@ export async function saveInspection({
   photo: string;
   reference: { newPhoto: string } | { storedPath: string } | null;
 }): Promise<string> {
+  const user = await requireAccount();
   const id = `ins-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`;
-  const photoPath = `shared/${id}.jpg`;
+  const photoPath = `${user.id}/${id}.jpg`;
   await upload(photoPath, photo);
   let referencePath: string | null = null;
   if (reference && "newPhoto" in reference) {
-    referencePath = `shared/${id}-ref.jpg`;
+    referencePath = `${user.id}/${id}-ref.jpg`;
     await upload(referencePath, reference.newPhoto);
   } else if (reference) referencePath = reference.storedPath;
 
@@ -138,7 +141,7 @@ export async function saveInspection({
     captured_at: inspection.capturedAt,
     processing_ms: inspection.processingMs,
     inspector_name: inspection.inspector,
-    inspector_id: null,
+    inspector_id: user.id,
     vehicle_id: inspection.vehicleId ?? null,
     bolts: inspection.bolts as unknown as Json[],
     photo_path: photoPath,

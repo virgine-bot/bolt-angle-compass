@@ -1,21 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
-
-const KEY = "boltsense.inspector-name";
-export const DEFAULT_INSPECTOR = "Team member";
-
-/** The inspector name typed on this device (no accounts); stored only in this browser. */
+import { useQuery } from "@tanstack/react-query";
+import { profileQuery } from "./account";
+export const DEFAULT_INSPECTOR = "Inspector";
 export function useInspectorName() {
-  const [name, setName] = useState("");
-  useEffect(() => {
-    setName(window.localStorage.getItem(KEY) ?? "");
-  }, []);
-  const save = useCallback((next: string) => {
-    const clean = next.trim().slice(0, 40);
-    if (clean) window.localStorage.setItem(KEY, clean);
-    else window.localStorage.removeItem(KEY);
-    setName(clean);
-  }, []);
-  return [name, save] as const;
+  const { data } = useQuery(profileQuery());
+  return [data?.displayName ?? ""] as const;
 }
 
 export function initials(name: string): string {

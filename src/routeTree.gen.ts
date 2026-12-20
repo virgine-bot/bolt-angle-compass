@@ -10,17 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteRouteImport } from './routes/_account/route'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as CompareRouteImport } from './routes/compare'
-import { Route as FleetRouteImport } from './routes/fleet'
-import { Route as HistoryRouteImport } from './routes/history'
-import { Route as InspectRouteImport } from './routes/inspect'
-import { Route as ResultsInspectionIdRouteImport } from './routes/results.$inspectionId'
-import { Route as VehiclesVehicleIdRouteImport } from './routes/vehicles.$vehicleId'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AccountAccountRouteImport } from './routes/_account/account'
+import { Route as AccountCompareRouteImport } from './routes/_account/compare'
+import { Route as AccountDashboardRouteImport } from './routes/_account/dashboard'
+import { Route as AccountFleetRouteImport } from './routes/_account/fleet'
+import { Route as AccountHistoryRouteImport } from './routes/_account/history'
+import { Route as AccountInspectRouteImport } from './routes/_account/inspect'
+import { Route as AccountResultsInspectionIdRouteImport } from './routes/_account/results.$inspectionId'
+import { Route as AccountVehiclesVehicleIdRouteImport } from './routes/_account/vehicles.$vehicleId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRouteRoute = AccountRouteRouteImport.update({
+  id: '/_account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -28,74 +37,113 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CompareRoute = CompareRouteImport.update({
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountAccountRoute = AccountAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AccountRouteRoute,
+} as any)
+const AccountCompareRoute = AccountCompareRouteImport.update({
   id: '/compare',
   path: '/compare',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AccountRouteRoute,
 } as any)
-const FleetRoute = FleetRouteImport.update({
+const AccountDashboardRoute = AccountDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AccountRouteRoute,
+} as any)
+const AccountFleetRoute = AccountFleetRouteImport.update({
   id: '/fleet',
   path: '/fleet',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AccountRouteRoute,
 } as any)
-const HistoryRoute = HistoryRouteImport.update({
+const AccountHistoryRoute = AccountHistoryRouteImport.update({
   id: '/history',
   path: '/history',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AccountRouteRoute,
 } as any)
-const InspectRoute = InspectRouteImport.update({
+const AccountInspectRoute = AccountInspectRouteImport.update({
   id: '/inspect',
   path: '/inspect',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AccountRouteRoute,
 } as any)
-const ResultsInspectionIdRoute = ResultsInspectionIdRouteImport.update({
-  id: '/results/$inspectionId',
-  path: '/results/$inspectionId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VehiclesVehicleIdRoute = VehiclesVehicleIdRouteImport.update({
-  id: '/vehicles/$vehicleId',
-  path: '/vehicles/$vehicleId',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const AccountResultsInspectionIdRoute =
+  AccountResultsInspectionIdRouteImport.update({
+    id: '/results/$inspectionId',
+    path: '/results/$inspectionId',
+    getParentRoute: () => AccountRouteRoute,
+  } as any)
+const AccountVehiclesVehicleIdRoute =
+  AccountVehiclesVehicleIdRouteImport.update({
+    id: '/vehicles/$vehicleId',
+    path: '/vehicles/$vehicleId',
+    getParentRoute: () => AccountRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/compare': typeof CompareRoute
-  '/fleet': typeof FleetRoute
-  '/history': typeof HistoryRoute
-  '/inspect': typeof InspectRoute
-  '/results/$inspectionId': typeof ResultsInspectionIdRoute
-  '/vehicles/$vehicleId': typeof VehiclesVehicleIdRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/account': typeof AccountAccountRoute
+  '/compare': typeof AccountCompareRoute
+  '/dashboard': typeof AccountDashboardRoute
+  '/fleet': typeof AccountFleetRoute
+  '/history': typeof AccountHistoryRoute
+  '/inspect': typeof AccountInspectRoute
+  '/results/$inspectionId': typeof AccountResultsInspectionIdRoute
+  '/vehicles/$vehicleId': typeof AccountVehiclesVehicleIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/compare': typeof CompareRoute
-  '/fleet': typeof FleetRoute
-  '/history': typeof HistoryRoute
-  '/inspect': typeof InspectRoute
-  '/results/$inspectionId': typeof ResultsInspectionIdRoute
-  '/vehicles/$vehicleId': typeof VehiclesVehicleIdRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/account': typeof AccountAccountRoute
+  '/compare': typeof AccountCompareRoute
+  '/dashboard': typeof AccountDashboardRoute
+  '/fleet': typeof AccountFleetRoute
+  '/history': typeof AccountHistoryRoute
+  '/inspect': typeof AccountInspectRoute
+  '/results/$inspectionId': typeof AccountResultsInspectionIdRoute
+  '/vehicles/$vehicleId': typeof AccountVehiclesVehicleIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_account': typeof AccountRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/compare': typeof CompareRoute
-  '/fleet': typeof FleetRoute
-  '/history': typeof HistoryRoute
-  '/inspect': typeof InspectRoute
-  '/results/$inspectionId': typeof ResultsInspectionIdRoute
-  '/vehicles/$vehicleId': typeof VehiclesVehicleIdRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_account/account': typeof AccountAccountRoute
+  '/_account/compare': typeof AccountCompareRoute
+  '/_account/dashboard': typeof AccountDashboardRoute
+  '/_account/fleet': typeof AccountFleetRoute
+  '/_account/history': typeof AccountHistoryRoute
+  '/_account/inspect': typeof AccountInspectRoute
+  '/_account/results/$inspectionId': typeof AccountResultsInspectionIdRoute
+  '/_account/vehicles/$vehicleId': typeof AccountVehiclesVehicleIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
+    | '/auth'
+    | '/reset-password'
+    | '/account'
     | '/compare'
+    | '/dashboard'
     | '/fleet'
     | '/history'
     | '/inspect'
@@ -105,7 +153,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/auth'
+    | '/reset-password'
+    | '/account'
     | '/compare'
+    | '/dashboard'
     | '/fleet'
     | '/history'
     | '/inspect'
@@ -114,24 +166,26 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/_account'
     | '/about'
-    | '/compare'
-    | '/fleet'
-    | '/history'
-    | '/inspect'
-    | '/results/$inspectionId'
-    | '/vehicles/$vehicleId'
+    | '/auth'
+    | '/reset-password'
+    | '/_account/account'
+    | '/_account/compare'
+    | '/_account/dashboard'
+    | '/_account/fleet'
+    | '/_account/history'
+    | '/_account/inspect'
+    | '/_account/results/$inspectionId'
+    | '/_account/vehicles/$vehicleId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRouteRoute: typeof AccountRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
-  CompareRoute: typeof CompareRoute
-  FleetRoute: typeof FleetRoute
-  HistoryRoute: typeof HistoryRoute
-  InspectRoute: typeof InspectRoute
-  ResultsInspectionIdRoute: typeof ResultsInspectionIdRoute
-  VehiclesVehicleIdRoute: typeof VehiclesVehicleIdRoute
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -143,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_account': {
+      id: '/_account'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AccountRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/about': {
       id: '/about'
       path: '/about'
@@ -150,60 +211,111 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/compare': {
-      id: '/compare'
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_account/account': {
+      id: '/_account/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountAccountRouteImport
+      parentRoute: typeof AccountRouteRoute
+    }
+    '/_account/compare': {
+      id: '/_account/compare'
       path: '/compare'
       fullPath: '/compare'
-      preLoaderRoute: typeof CompareRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AccountCompareRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
-    '/fleet': {
-      id: '/fleet'
+    '/_account/dashboard': {
+      id: '/_account/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AccountDashboardRouteImport
+      parentRoute: typeof AccountRouteRoute
+    }
+    '/_account/fleet': {
+      id: '/_account/fleet'
       path: '/fleet'
       fullPath: '/fleet'
-      preLoaderRoute: typeof FleetRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AccountFleetRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
-    '/history': {
-      id: '/history'
+    '/_account/history': {
+      id: '/_account/history'
       path: '/history'
       fullPath: '/history'
-      preLoaderRoute: typeof HistoryRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AccountHistoryRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
-    '/inspect': {
-      id: '/inspect'
+    '/_account/inspect': {
+      id: '/_account/inspect'
       path: '/inspect'
       fullPath: '/inspect'
-      preLoaderRoute: typeof InspectRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AccountInspectRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
-    '/results/$inspectionId': {
-      id: '/results/$inspectionId'
+    '/_account/results/$inspectionId': {
+      id: '/_account/results/$inspectionId'
       path: '/results/$inspectionId'
       fullPath: '/results/$inspectionId'
-      preLoaderRoute: typeof ResultsInspectionIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AccountResultsInspectionIdRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
-    '/vehicles/$vehicleId': {
-      id: '/vehicles/$vehicleId'
+    '/_account/vehicles/$vehicleId': {
+      id: '/_account/vehicles/$vehicleId'
       path: '/vehicles/$vehicleId'
       fullPath: '/vehicles/$vehicleId'
-      preLoaderRoute: typeof VehiclesVehicleIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AccountVehiclesVehicleIdRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
   }
 }
 
+interface AccountRouteRouteChildren {
+  AccountAccountRoute: typeof AccountAccountRoute
+  AccountCompareRoute: typeof AccountCompareRoute
+  AccountDashboardRoute: typeof AccountDashboardRoute
+  AccountFleetRoute: typeof AccountFleetRoute
+  AccountHistoryRoute: typeof AccountHistoryRoute
+  AccountInspectRoute: typeof AccountInspectRoute
+  AccountResultsInspectionIdRoute: typeof AccountResultsInspectionIdRoute
+  AccountVehiclesVehicleIdRoute: typeof AccountVehiclesVehicleIdRoute
+}
+
+const AccountRouteRouteChildren: AccountRouteRouteChildren = {
+  AccountAccountRoute: AccountAccountRoute,
+  AccountCompareRoute: AccountCompareRoute,
+  AccountDashboardRoute: AccountDashboardRoute,
+  AccountFleetRoute: AccountFleetRoute,
+  AccountHistoryRoute: AccountHistoryRoute,
+  AccountInspectRoute: AccountInspectRoute,
+  AccountResultsInspectionIdRoute: AccountResultsInspectionIdRoute,
+  AccountVehiclesVehicleIdRoute: AccountVehiclesVehicleIdRoute,
+}
+
+const AccountRouteRouteWithChildren = AccountRouteRoute._addFileChildren(
+  AccountRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRouteRoute: AccountRouteRouteWithChildren,
   AboutRoute: AboutRoute,
-  CompareRoute: CompareRoute,
-  FleetRoute: FleetRoute,
-  HistoryRoute: HistoryRoute,
-  InspectRoute: InspectRoute,
-  ResultsInspectionIdRoute: ResultsInspectionIdRoute,
-  VehiclesVehicleIdRoute: VehiclesVehicleIdRoute,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

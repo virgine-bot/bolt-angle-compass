@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/results/$inspectionId")({
+export const Route = createFileRoute("/_account/results/$inspectionId")({
   loader: async ({ context, params }) => {
     const list = await context.queryClient.ensureQueryData(inspectionsQuery());
     if (!findInspection(list, params.inspectionId)) throw notFound();
@@ -104,7 +104,7 @@ function ResultPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>Delete this inspection?</AlertDialogTitle>
               <AlertDialogDescription>
-                This permanently removes this result from history and comparisons for everyone. It cannot be undone.
+                This permanently removes this result from your history and comparisons. It cannot be undone.
                 Saved vehicles and photos are kept, so references used by other inspections stay available.
               </AlertDialogDescription>
             </AlertDialogHeader>

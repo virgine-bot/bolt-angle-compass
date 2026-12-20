@@ -36,3 +36,6 @@ use the editor.
 - Inspections are general (vehicle type + optional free-text part + optional reference photo), not tied to registered vehicles; re-checks of the same spot share a `seriesId` so they can be compared.
 - The app is a mobile-first prototype: every screen renders inside `AppShell` (max 430px column, bottom nav).
 - Saved vehicles and their reference photos go through `src/lib/vehicles-api.ts` only; linking a vehicle to an inspection is optional so quick checks without a saved vehicle keep working.
+
+- Private app pages live under `_account` with a client-only verified-session parent; public entry, sign-in and recovery remain outside. Database ownership policies enforce isolation independently of navigation.
+- Profile names live in Lovable Cloud; derive inspection ownership and photo folder from the verified account, never a typed name or client-supplied owner. Clear query caches on account changes to prevent cross-account stale data.

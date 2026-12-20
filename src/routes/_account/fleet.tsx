@@ -12,7 +12,7 @@ import { DEFAULT_AREA, vehicleTypes, type VehicleType } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import { createVehicle, vehiclesKey, vehiclesQuery } from "@/lib/vehicles-api";
 
-export const Route = createFileRoute("/fleet")({
+export const Route = createFileRoute("/_account/fleet")({
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(inspectionsQuery()), context.queryClient.ensureQueryData(vehiclesQuery())]).then(() => undefined),
   head: () => ({
     meta: [

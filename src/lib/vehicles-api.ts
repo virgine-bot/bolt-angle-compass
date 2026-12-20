@@ -1,6 +1,7 @@
 // Saved vehicles (fleet) and their reference photos. All reads/writes go through this module.
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { requireAccount } from "./account";
 import { upload } from "@/lib/inspections-api";
 import { isVehicleType, type VehicleType } from "@/lib/mock-data";
 
@@ -63,9 +64,11 @@ export const vehiclesQuery = () =>
   });
 
 export async function createVehicle(input: { name: string; vehicleType: VehicleType; plate?: string; note?: string }) {
+  const user = await requireAccount();
   const { data, error } = await supabase
     .from("vehicles")
     .insert({
+      owner_id: user.id,
       name: input.name.trim().slice(0, 60),
       vehicle_type: input.vehicleType,
       plate: input.plate?.trim().slice(0, 30) || null,
@@ -78,7 +81,8 @@ export async function createVehicle(input: { name: string; vehicleType: VehicleT
 }
 
 export async function addVehicleReference(vehicleId: string, label: string, photo: string) {
-  const path = `shared/ref-${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}.jpg`;
+  const user = await requireAccount();
+  const path = `${user.id}/ref-${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}.jpg`;
   await upload(path, photo);
   const { error } = await supabase
     .from("vehicle_references")
